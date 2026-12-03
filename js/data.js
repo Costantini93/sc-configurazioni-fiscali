@@ -352,23 +352,6 @@ const PRINTERS = [
         ]
       },
       {
-        phase: 'Aggiornamenti',
-        title: 'Aggiornamento tastiera',
-        where: 'printer',
-        blocks: [
-          { type: 'seq', seq: [{ key: true }, { n: '9626' }, { key: true }, { n: '80' }, { k: 'CONTANTI' }] }
-        ]
-      },
-      {
-        phase: 'Aggiornamenti',
-        title: 'Aggiornamento software',
-        where: 'printer',
-        blocks: [
-          { type: 'seq', seq: [{ key: true }, { n: '2' }, { key: true }, { n: '80' }, { k: 'ANNULLO' }] },
-          { type: 'note', kind: 'tip', text: 'Non spegnere la stampante durante l\'aggiornamento.' }
-        ]
-      },
-      {
         phase: 'React app',
         title: 'Nuovo modello',
         where: 'react',
@@ -403,6 +386,23 @@ const PRINTERS = [
         where: 'printer',
         blocks: [
           { type: 'list', items: ['Per l\'attivazione seleziona OK.'] }
+        ]
+      },
+      {
+        phase: 'Aggiornamenti',
+        title: 'Aggiornamento tastiera',
+        where: 'printer',
+        blocks: [
+          { type: 'seq', seq: [{ key: true }, { n: '9626' }, { key: true }, { n: '80' }, { k: 'CONTANTI' }] }
+        ]
+      },
+      {
+        phase: 'Aggiornamenti',
+        title: 'Aggiornamento software',
+        where: 'printer',
+        blocks: [
+          { type: 'seq', seq: [{ key: true }, { n: '2' }, { key: true }, { n: '80' }, { k: 'ANNULLO' }] },
+          { type: 'note', kind: 'tip', text: 'Non spegnere la stampante durante l\'aggiornamento.' }
         ]
       },
       {
