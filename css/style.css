@@ -462,7 +462,7 @@ h1, h2 { margin: 0; line-height: 1.2; font-family: var(--font-key); font-weight:
   font-size: 14px; font-weight: 600; color: var(--muted);
 }
 .where svg { font-size: 18px; }
-.where-pc, .where-react, .where-emotiq, .where-rch { color: var(--info-ink); }
+.where-pc, .where-react, .where-emotiq, .where-rch, .where-winbox, .where-office { color: var(--info-ink); }
 .where-web { color: var(--tip-ink); }
 
 .step-title { display: flex; align-items: center; gap: 12px; font-size: 26px; line-height: 1.15; margin: 12px 0 4px; }

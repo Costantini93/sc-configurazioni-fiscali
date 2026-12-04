@@ -9,7 +9,7 @@
  * Ogni step ha:
  *   phase   nome della fase (gli step consecutivi con la stessa fase vengono raggruppati)
  *   title   titolo dello step
- *   where   dove si opera: 'printer' | 'pc' | 'web' | 'react' | 'emotiq' | 'rch'
+ *   where   dove si opera: 'printer' | 'pc' | 'web' | 'react' | 'emotiq' | 'rch' | 'winbox' | 'office'
  *   intro   (facoltativo) frase introduttiva
  *   blocks  contenuto dello step:
  *     { type: 'seq',   label?, seq: [token, ...] }      sequenza di tasti
@@ -79,6 +79,7 @@ const PRINTER_PHOTOS = {
 
 const OPERATIONS = [
   'Installazione iniziale',
+  'Configurazione MikroTik',
   'Preparazione',
   'Verifica periodica',
   'Annullo scontrino',
@@ -2526,6 +2527,208 @@ const PRINTERS = [
         blocks: [
           { type: 'seq', seq: [{ m: 'Impostazioni account' }, { m: 'Generali' }, { m: 'Gestione corrispettivi' }] },
           { type: 'list', items: ['Abilita la gestione corrispettivi e salva.'] }
+        ]
+      }
+    ]
+  },
+
+  {
+    id: 'cic-mikrotik',
+    name: 'Configurazione MikroTik hAP',
+    brand: 'Cassa in Cloud',
+    printer: 'Cassa in Cloud',
+    op: 'Configurazione MikroTik',
+    summary: 'Pulizia, rete locale e DHCP, sicurezza, Wi-Fi e VPN SSTP verso il MikroTik dell\'ufficio, con WinBox.',
+    needs: [
+      'PC con WinBox',
+      'Accesso al MikroTik centrale dell\'ufficio',
+      'Password standard dell\'utente scsistemi',
+      'Nome della rete Wi-Fi da creare'
+    ],
+    steps: [
+      {
+        phase: 'Pulizia',
+        title: 'Rimuovi la configurazione di fabbrica',
+        where: 'winbox',
+        intro: 'Togli i vecchi record per evitare conflitti tra le interfacce.',
+        blocks: [
+          { type: 'table', head: ['Menu WinBox', 'Cosa fare'], rows: [
+            ['IP > Addresses', 'Rimuovi l\'indirizzo IP preesistente (quello di fabbrica).'],
+            ['IP > Pool', 'Rimuovi l\'indirizzo impostato in precedenza nel pool.'],
+            ['IP > DHCP Server', 'Rimuovi il vecchio server DHCP (tutte le istanze attive).']
+          ] }
+        ]
+      },
+      {
+        phase: 'Rete locale',
+        title: 'Nuovo indirizzo IP',
+        where: 'winbox',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'IP' }, { m: 'Addresses' }, { m: 'New (+)' }] },
+          { type: 'table', head: ['Campo', 'Valore'], rows: [
+            ['Address', '192.168.10.1/24'],
+            ['Interface', 'bridge']
+          ] }
+        ]
+      },
+      {
+        phase: 'Rete locale',
+        title: 'Server DHCP',
+        where: 'winbox',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'IP' }, { m: 'DHCP Server' }, { m: 'DHCP Setup' }] },
+          { type: 'table', head: ['Schermata', 'Valore (poi Next)'], rows: [
+            ['DHCP Server Interface', 'bridge'],
+            ['DHCP Address Space', '192.168.10.0/24'],
+            ['Gateway for DHCP Network', '192.168.10.1'],
+            ['Addresses to Give Out', '192.168.10.151-192.168.10.254'],
+            ['DNS Servers', '192.168.10.1'],
+            ['Lease Time', '01:00:00 (60 minuti), poi concludi il setup']
+          ] }
+        ]
+      },
+      {
+        phase: 'Rete locale',
+        title: 'DNS del sistema',
+        where: 'winbox',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'IP' }, { m: 'DNS' }] },
+          { type: 'table', head: ['DNS', 'Indirizzo'], rows: [
+            ['Primario', '8.8.8.8'],
+            ['Secondario', '1.1.1.1']
+          ] }
+        ]
+      },
+      {
+        phase: 'Sicurezza',
+        title: 'Firewall',
+        where: 'winbox',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'IP' }, { m: 'Firewall' }] },
+          { type: 'list', items: ['Disabilita tutte le regole predefinite esistenti.'] }
+        ]
+      },
+      {
+        phase: 'Sicurezza',
+        title: 'Crea l\'utente scsistemi',
+        where: 'winbox',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'System' }, { m: 'Users' }, { m: 'New (+)' }] },
+          { type: 'table', head: ['Campo', 'Valore'], rows: [
+            ['Username', 'scsistemi'],
+            ['Group', 'full'],
+            ['Password', 'Password standard SC']
+          ] },
+          { type: 'note', kind: 'info', text: 'La password standard non è scritta qui perché l\'app è un sito pubblico.' }
+        ]
+      },
+      {
+        phase: 'Sicurezza',
+        title: 'Disattiva l\'utente admin',
+        where: 'winbox',
+        blocks: [
+          { type: 'list', items: [
+            'Chiudi WinBox, riaprilo ed entra con l\'utente scsistemi e la sua password.',
+            'In System > Users disabilita l\'utente admin.'
+          ] }
+        ]
+      },
+      {
+        phase: 'Wi-Fi',
+        title: 'Profilo di sicurezza',
+        where: 'winbox',
+        intro: 'Apri il profilo di default o creane uno nuovo.',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'Wireless' }, { m: 'Security Profiles' }] },
+          { type: 'table', head: ['Campo', 'Valore'], rows: [
+            ['Mode', 'dynamic keys'],
+            ['Authentication Types', 'Spunta le due caselle a destra (WPA2 PSK) e le due in basso a sinistra (cifratura WPA2)']
+          ] }
+        ]
+      },
+      {
+        phase: 'Wi-Fi',
+        title: 'Interfacce wireless',
+        where: 'winbox',
+        intro: 'Fai queste impostazioni sulla prima scheda e poi sulla seconda.',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'Wireless' }, { m: 'Interfaces' }] },
+          { type: 'table', head: ['Campo', 'Valore'], rows: [
+            ['SSID', 'Nome della rete previsto (es. service…)'],
+            ['Security Profile', 'Il profilo dello step precedente']
+          ] },
+          { type: 'note', kind: 'info', text: 'Controlla che entrambe le schede siano abilitate (icona attiva, non grigia).' }
+        ]
+      },
+      {
+        phase: 'VPN',
+        title: 'Recupera un Secret libero',
+        where: 'office',
+        intro: 'Sul MikroTik centrale dell\'ufficio.',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'PPP' }, { m: 'Secrets' }] },
+          { type: 'list', items: ['Trova un Secret libero e copia esattamente il nome e la password.'] },
+          { type: 'input', var: 'mk', label: 'Nome del Secret', placeholder: 'es. MK00777' }
+        ]
+      },
+      {
+        phase: 'VPN',
+        title: 'Crea il client SSTP',
+        where: 'winbox',
+        intro: 'Sul MikroTik da preparare.',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'PPP' }, { m: 'New (+)' }, { m: 'SSTP Client' }] },
+          { type: 'seq', label: 'Nel campo Comment scrivi il nome del Secret:', seq: [{ v: 'mk', empty: 'nome non annotato' }] }
+        ]
+      },
+      {
+        phase: 'VPN',
+        title: 'Dial Out',
+        where: 'winbox',
+        intro: 'Nella scheda Dial Out del client SSTP:',
+        blocks: [
+          { type: 'table', head: ['Campo', 'Valore'], rows: [
+            ['Connect To', 'vpn.scsistemi.net'],
+            ['Port', '4433'],
+            ['Username', 'Il nome del Secret'],
+            ['Password', 'La password del Secret con ! in fondo']
+          ] },
+          { type: 'seq', label: 'Username:', seq: [{ v: 'mk', empty: 'nome non annotato' }] },
+          { type: 'note', kind: 'warn', text: 'Alla password del Secret va sempre aggiunto un punto esclamativo ! alla fine.' }
+        ]
+      },
+      {
+        phase: 'VPN',
+        title: 'Identità provvisoria',
+        where: 'winbox',
+        blocks: [
+          { type: 'table', head: ['Dove', 'Scrivi esattamente'], rows: [
+            ['System > Identity', 'Da compilare'],
+            ['PPP: nome dell\'interfaccia appena creata', 'Da compilare']
+          ] }
+        ]
+      },
+      {
+        phase: 'Ufficio',
+        title: 'Aggiorna il Secret in ufficio',
+        where: 'office',
+        intro: 'Torna sul MikroTik centrale dell\'ufficio.',
+        blocks: [
+          { type: 'seq', seq: [{ m: 'PPP' }, { m: 'Secrets' }] },
+          { type: 'seq', label: 'Nel record scelto all\'inizio:', seq: [{ v: 'mk', empty: 'nome non annotato' }] },
+          { type: 'list', items: ['Nel campo Comment di quel Secret scrivi esattamente: Da compilare.'] }
+        ]
+      },
+      {
+        phase: 'Ufficio',
+        title: 'Riavvia e controlla la connessione',
+        where: 'office',
+        blocks: [
+          { type: 'list', items: [
+            'Sul MikroTik hAP del cliente chiudi la sessione ed esegui un riavvio completo (Reboot).',
+            'Dopo il riavvio, sul MikroTik dell\'ufficio apri PPP > Active Connections: il tunnel deve risultare connesso, con il nome aggiornato.'
+          ] },
+          { type: 'note', kind: 'info', text: '"Da compilare" su identità, interfaccia e commento in ufficio serve per attivare correttamente il monitoraggio.' }
         ]
       }
     ]

@@ -30,7 +30,9 @@
     web: { label: 'Sul portale web', icon: ICON.web },
     react: { label: 'Sul PC · React app', icon: ICON.pc },
     emotiq: { label: 'Sul PC · Emotiq Tools', icon: ICON.pc },
-    rch: { label: 'Sul PC · Aggiornamento firmware RCH', icon: ICON.pc }
+    rch: { label: 'Sul PC · Aggiornamento firmware RCH', icon: ICON.pc },
+    winbox: { label: 'Sul PC · WinBox, MikroTik del cliente', icon: ICON.pc },
+    office: { label: 'Sul PC · WinBox, MikroTik dell\'ufficio', icon: ICON.pc }
   };
 
   // ---------- Stato persistente ----------
